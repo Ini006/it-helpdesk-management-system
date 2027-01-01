@@ -1,0 +1,13 @@
+{% extends 'tickets/base.html' %}
+
+{% block content %}
+<h1>Create a Ticket</h1>
+<p style="color: #888780; font-weight: 300; margin-left: 8px;">Tell us what's going wrong and we'll get it sorted.</p>
+<div class="bg-white border rounded p-4 m-4">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn" style="background-color: #3a3480; color: #eeedfe;">Create Ticket</button>
+    </form>
+</div>
+{% endblock %}

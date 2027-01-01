@@ -1,0 +1,61 @@
+{% extends 'tickets/base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-1">
+<p class="fs-2 fw-normal mb-0">{{ ticket.title|title }}</p>
+    <div class="d-flex gap-2">
+        {% if ticket.priority == 'high' %}
+            <span class="pill pill-high">High</span>
+        {% elif ticket.priority == 'medium' %}
+            <span class="pill pill-medium">Medium</span>
+        {% elif ticket.priority == 'low' %}
+            <span class="pill pill-low">Low</span>
+        {% endif %}
+
+        {% if ticket.status == 'open' %}
+            <span class="pill pill-open">Open</span>
+        {% elif ticket.status == 'resolved' %}
+            <span class="pill pill-resolved">Resolved</span>
+        {% elif ticket.status == 'in_progress' %}
+            <span class="pill pill-inprogress">In Progress</span>
+        {% elif ticket.status == 'cancelled' %}
+            <span class="pill pill-cancelled">Cancelled</span>
+        {% endif %}
+    </div>
+</div>
+<p class="text-secondary small mb-4">{{ ticket.category|title }} · Created by {{ ticket.created_by.username }}</p>
+<p class="fs-5 fw-medium mb-3">Description of the Issue</p>
+<div class="bg-white border rounded p-3 mb-4">
+    <p class="mb-0 small">{{ ticket.description }}</p>
+    {% if ticket.attachment %}
+    <a href="{{ ticket.attachment.url }}" target="_blank" class="btn btn-sm mt-2" style="background-color: #f1efe8; color: #444441;">📎 View Attachment</a>
+{% endif %}
+</div>
+
+<p class="fs-5 fw-medium mb-3">Updates</p>
+<div class="mb-3" style="border-left: 2px solid #e5e4dd; padding-left: 14px;">
+    {% if ticket.updates.all %}
+    {% for update in ticket.updates.all %}
+        <div class="mb-3">
+            <p class="mb-1 small">{{ update.message }}</p>
+            <p class="mb-0 text-secondary" style="font-size: 11px;">{{ update.updated_by.username }} · {{ update.update_time|date:"M d, g:i A" }}</p>
+        </div>
+    {% endfor %}
+    {% else %}
+        <p class="text-secondary small">No updates yet.</p>
+    {% endif %}
+</div>
+
+{% if user.profile.role == 'support_staff' %}
+<div class="bg-white border rounded p-4 mt-3">
+    <p class="fs-5 fw-normal mb-3">Add an Update</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn" style="background-color: #3a3480; color: #eeedfe;">Post Update</button>
+    </form>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'tickets/base.html' %}
+{% block content %}
+<h1>Welcome, {{ user.username }}</h1>
+<p style="color: #888780; font-weight: 300; margin-left: 8px;">How can we help you today?</p>
+<div class="d-flex gap-3 mb-4">
+    <div class="stat-active flex-fill">
+        <div class="stat-number">{{ active_count }}</div>
+        <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-resolved flex-fill">
+        <div class="stat-number">{{ resolved_count }}</div>
+        <div class="stat-label">Resolved</div>
+    </div>
+    <div class="stat-cancelled flex-fill">
+        <div class="stat-number">{{ cancelled_count }}</div>
+        <div class="stat-label">Cancelled</div>
+    </div>
+</div>
+
+{% if tickets %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fs-4 fw-normal">Your Tickets</h2>
+    <a href="{% url 'create_ticket' %}" class="btn btn-dark">Create Ticket</a>
+</div>
+
+{% for ticket in active_tickets %}
+    {% if ticket.priority == 'high' %}
+    <div class="d-flex justify-content-between align-items-center p-3 mb-2 card-high border rounded">
+{% else %}
+    <div class="d-flex justify-content-between align-items-center p-3 mb-2 bg-white border rounded">
+{% endif %}
+        <div>
+            <p class="mb-1 fw-medium">
+                <a href="{% url 'ticket_detail' ticket.id %}" class="text-decoration-none text-dark">{{ ticket.title }}</a>
+            </p>
+            <p class="mb-0 text-secondary small">{{ ticket.category|title }} · {{ ticket.created_by.username }}</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if ticket.priority == 'high' %}
+                <span class="pill pill-high">High</span>
+            {% elif ticket.priority == 'medium' %}
+                <span class="pill pill-medium">Medium</span>
+            {% elif ticket.priority == 'low' %}
+                <span class="pill pill-low">Low</span>
+            {% endif %}
+
+            {% if ticket.status == 'open' %}
+                <span class="pill pill-open">Open</span>
+            {% elif ticket.status == 'resolved' %}
+                <span class="pill pill-resolved">Resolved</span>
+            {% elif ticket.status == 'in_progress' %}
+                <span class="pill pill-inprogress">In Progress</span>
+            {% elif ticket.status == 'cancelled' %}
+                <span class="pill pill-cancelled">Cancelled</span>
+            {% endif %}
+
+            <a href="{% url 'cancel_ticket' ticket.id %}" class="btn btn-outline-danger btn-sm">Cancel</a>
+        </div>
+    </div>
+{% endfor %}
+
+<h2 class="fs-4 fw-normal mt-4">
+    <a class="btn btn-dark btn-sm" data-bs-toggle="collapse" href="#ticketHistory" role="button">
+        Ticket History ▾
+    </a>
+</h2>
+<div class="collapse mt-2" id="ticketHistory">
+    {% for ticket in history_tickets %}
+        <div class="d-flex justify-content-between align-items-center p-3 mb-2 bg-white border rounded">
+            <div>
+                <p class="mb-1 fw-medium">
+                    <a href="{% url 'ticket_detail' ticket.id %}" class="text-decoration-none text-dark">{{ ticket.title }}</a>
+                </p>
+                <p class="mb-0 text-secondary small">
+                    {{ ticket.category|title }} ·
+                    {% if ticket.status == 'resolved' %}
+                        Resolved on {{ ticket.resolved_at|date:"M d, Y, g:i A" }}
+                    {% else %}
+                        Cancelled
+                    {% endif %}
+                </p>
+            </div>
+            {% if ticket.status == 'resolved' %}
+                <span class="pill pill-resolved">Resolved</span>
+            {% else %}
+                <span class="pill pill-cancelled">Cancelled</span>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% else %}
+    <p>You have no tickets.</p>
+{% endif %}
+{% endblock %}
