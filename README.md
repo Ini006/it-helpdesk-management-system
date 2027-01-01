@@ -1,20 +1,48 @@
-# IT Helpdesk Management System
+# IT Helpdesk Ticket Management System
 
-A Django prototype for routing IT requests from employees to support staff. I built the original application independently during a two-week software development internship at Xenovex Technologies.
+**Python/Django Development Internship · Xenovex Technologies · 10–21 August 2026**
 
-**Python · Django · SQLite · Bootstrap**
+I built a web application that lets employees report IT issues and follow their progress while support staff pick up, update and resolve tickets.
 
-## The problem
+Over two weeks, I learned Django and independently designed, built and tested the prototype. I discussed design decisions with a Principal Solution Architect and demonstrated the complete ticket workflow at the end of the internship.
 
-An employee wants to know whether someone is handling their request. A support technician wants to see what still needs an owner. The same ticket should answer both questions.
+**Tech stack** · Python, Django, SQLite, HTML, CSS and Bootstrap
 
-- **Employee dashboard** — Raise a request with a category and priority, attach a file, and track active requests and ticket history.
-- **Support dashboard** — See unassigned tickets, take ownership, and review active and resolved work.
-- **Ticket history** — Add updates with an author and timestamp so each request has a record of the conversation.
+## The design problem
 
-## Try it locally
+An employee wants to know, “Has anyone picked up my request?” A technician wants to know, “Which requests still need an owner?” I built two dashboards around the same ticket record so each person could see what mattered to them.
 
-Use Python 3.14 and a fresh database. Run these commands from the directory containing `manage.py` in a macOS or Linux terminal.
+| Employee dashboard | Support dashboard |
+| --- | --- |
+| Report an issue, set its priority and attach a file | Review unassigned tickets and take ownership |
+| Follow progress and add updates | Track active work and post updates |
+| Review resolved or cancelled requests | Resolve tickets and review completed work |
+
+## How a ticket moves through the system
+
+The local demo starts with a fictional request called **Meeting room projector offline**.
+
+1. **Open** — The employee reports that a laptop connected to the projector shows no signal. The request appears in the unassigned queue.
+2. **In progress** — A technician takes the ticket. It moves into their active queue, and both users can follow the conversation.
+3. **Resolved** — The technician records the fix in an update and resolves the ticket. The application saves the resolution time and updates the counts on both dashboards.
+
+## Engineering decisions
+
+- **Allow a ticket to start without an owner.** The [ticket model](tickets/models.py) requires a creator but makes the assigned technician optional. Employees can report a problem before a technician is available.
+- **Preserve the original report.** Each message has its own author and timestamp in a separate `TicketUpdate` record. A follow-up can add context without replacing the employee’s description.
+- **Calculate counts from ticket records.** The [dashboard queries](tickets/views.py) filter by user, assignment and status. This keeps the counts tied to the same records that appear in the queues.
+
+## Next improvement
+
+The support dashboard currently checks whether a ticket has an owner. If an employee cancels a ticket before anyone takes it, the ticket can still appear in the unassigned queue. I would filter that queue by both assignment and open status, then add a regression test for this case.
+
+## Run the demo
+
+The portfolio version adds fictional demo accounts, local configuration and two automated smoke tests to the internship prototype. Use fictional data only.
+
+### First run
+
+Tested with Python 3.14 and Django 6.1. From the folder containing `manage.py`, run the following in a macOS or Linux terminal with a fresh database.
 
 ```sh
 python3 -m venv .venv
@@ -27,28 +55,24 @@ python manage.py demo
 python manage.py runserver 127.0.0.1:8000
 ```
 
-The demo command runs once on an empty database and prints two randomly generated passwords. Keep them local. Save the credentials for your session and repeat both export commands if you open a new terminal. Regenerating the key signs out existing sessions.
+The [demo command](tickets/management/commands/demo.py) prints randomly generated passwords for two fictional users. Keep them local. The command runs only when there are no existing users or tickets.
 
-1. Open [the login page](http://127.0.0.1:8000/login/) as `demo_employee`. Look for the projector issue or create another fictional request.
-2. In a private window, sign in as `demo_support`. Take the ticket, add an update, then resolve it.
-3. Refresh the employee dashboard to see the updated counts and ticket history.
+1. Open the [login page](http://127.0.0.1:8000/login/) as `demo_employee`.
+2. Open the same page in a private window as `demo_support` so both sessions stay active.
+3. Take the projector ticket, post an update and resolve it. Refresh the employee dashboard to see the change.
 
-Bootstrap styles and interactive controls load from a CDN.
+Bootstrap styles and interactive controls load from a CDN. For later sessions, reactivate the environment, repeat the two export commands and start the server. Generating a new secret key signs out existing sessions.
 
-## How the data fits together
+### Tests
 
-A profile gives each user a role. A ticket links its creator to an optional technician, so a request can exist before anyone takes it. A separate update table stores multiple messages per ticket. Dashboard queries group tickets by owner and status.
-
-## Tests
+Stop the server with Ctrl+C and run the test suite.
 
 ```sh
 python manage.py test
 ```
 
-Two smoke tests cover the sign-in redirect and the employee-to-technician workflow, including assignment, resolution and the employee's updated count.
+The [smoke tests](tickets/tests.py) check that anonymous visitors are redirected to sign in and that an employee can submit a ticket, a technician can take and resolve it, and the employee’s resolved count updates.
 
-## Scope
+## Before deployment
 
-This is a local portfolio demo with fictional data. It includes setup changes, demo accounts and smoke tests added after the internship. No original database, uploaded files or logs are included.
-
-Use fictional data only. Before deployment, enforce ticket-level permissions across all views and attachments, restrict changes to POST requests and review file uploads. This prototype is intended for local evaluation only.
+This is a local prototype. Further work includes enforcing permissions on individual tickets and attachments, requiring POST requests for status changes, and validating uploaded files.
